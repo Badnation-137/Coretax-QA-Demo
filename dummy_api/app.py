@@ -5,51 +5,49 @@ import string
 
 app = Flask(__name__)
 
-# 🎯 Benchmark dari KT-12/2025
+# 🎯 Benchmark dari KT-12/2025 (hanya untuk referensi & dokumentasi)
 BENCHMARK_LOGIN = 0.1  # detik
 BENCHMARK_SPT = 0.00118  # detik (1.18 milidetik)
 BENCHMARK_FAKTUR = 0.1  # detik
-
-def simulate_latency(target_latency):
-    """Simulasikan latensi sesuai benchmark DJP"""
-    # Tambahkan variasi kecil agar realistis
-    simulated_latency = target_latency * random.uniform(0.8, 1.2)
-    time.sleep(simulated_latency)
-    return simulated_latency
 
 @app.route('/login', methods=['POST'])
 def login():
     start_time = time.time()
     
-    # Simulasikan proses login
     data = request.get_json()
     npwp = data.get('npwp')
     password = data.get('password')
 
-    # Validasi minimal
     if not npwp or not password:
-        latency = simulate_latency(BENCHMARK_LOGIN * 0.5)  # Lebih cepat untuk error
+        end_time = time.time()
+        actual_latency = end_time - start_time
         return jsonify({
             "status": "error",
             "message": "NPWP dan password wajib diisi",
-            "latency_sec": round(latency, 6),
+            "latency_sec": round(actual_latency, 6),
             "benchmark_djp_sec": BENCHMARK_LOGIN
         }), 400
 
-    # Simulasikan validasi sukses
-    simulated_latency = simulate_latency(BENCHMARK_LOGIN)
-    
+    # Simulasi proses validasi login (tanpa delay buatan)
+    # Di dunia nyata, ini termasuk query DB, validasi session, dll
+    user_data = {
+        "npwp": npwp,
+        "name": "WAJIB PAJAK SIMULASI",
+        "session_id": ''.join(random.choices(string.ascii_uppercase + string.digits, k=16))
+    }
+
+    end_time = time.time()
+    actual_latency = end_time - start_time
+
+    performance = "✅ Memenuhi benchmark DJP" if actual_latency <= BENCHMARK_LOGIN else "⚠️ Melebihi benchmark DJP"
+
     return jsonify({
         "status": "success",
         "message": "Login berhasil",
-        "user": {
-            "npwp": npwp,
-            "name": "WAJIB PAJAK SIMULASI",
-            "session_id": ''.join(random.choices(string.ascii_uppercase + string.digits, k=16))
-        },
-        "latency_sec": round(simulated_latency, 6),
+        "user": user_data,
+        "latency_sec": round(actual_latency, 6),
         "benchmark_djp_sec": BENCHMARK_LOGIN,
-        "performance": "✅ Memenuhi benchmark DJP" if simulated_latency <= BENCHMARK_LOGIN else "⚠️ Melebihi benchmark DJP"
+        "performance": performance
     })
 
 @app.route('/submit-spt', methods=['POST'])
@@ -62,56 +60,65 @@ def submit_spt():
     nilai_pajak = data.get('nilai_pajak')
 
     if not all([npwp, masa_pajak, nilai_pajak]):
-        latency = simulate_latency(BENCHMARK_SPT * 0.1)  # Sangat cepat untuk error
+        end_time = time.time()
+        actual_latency = end_time - start_time
         return jsonify({
             "status": "error",
             "message": "Data SPT tidak lengkap",
-            "latency_sec": round(latency, 6),
+            "latency_sec": round(actual_latency, 6),
             "benchmark_djp_sec": BENCHMARK_SPT
         }), 400
 
-    # Simulasikan proses submit SPT
-    simulated_latency = simulate_latency(BENCHMARK_SPT)
-    
+    # Simulasi proses simpan SPT ke database (tanpa delay buatan)
+    spt_id = f"SPT-{random.randint(1000000, 9999999)}"
+
+    end_time = time.time()
+    actual_latency = end_time - start_time
+
+    performance = "✅ Memenuhi benchmark DJP" if actual_latency <= BENCHMARK_SPT else "⚠️ Melebihi benchmark DJP"
+
     return jsonify({
         "status": "success",
         "message": "SPT berhasil disubmit",
-        "spt_id": f"SPT-{random.randint(1000000, 9999999)}",
+        "spt_id": spt_id,
         "masa_pajak": masa_pajak,
         "nilai_pajak": nilai_pajak,
-        "latency_sec": round(simulated_latency, 6),
+        "latency_sec": round(actual_latency, 6),
         "benchmark_djp_sec": BENCHMARK_SPT,
-        "performance": "✅ Memenuhi benchmark DJP" if simulated_latency <= BENCHMARK_SPT else "⚠️ Melebihi benchmark DJP"
+        "performance": performance
     })
 
 @app.route('/generate-faktur', methods=['GET'])
 def generate_faktur():
     start_time = time.time()
     
-    # Simulasikan generate nomor faktur
     npwp = request.args.get('npwp')
     
     if not npwp:
-        latency = simulate_latency(BENCHMARK_FAKTUR * 0.5)
+        end_time = time.time()
+        actual_latency = end_time - start_time
         return jsonify({
             "status": "error",
             "message": "NPWP wajib disertakan",
-            "latency_sec": round(latency, 6),
+            "latency_sec": round(actual_latency, 6),
             "benchmark_djp_sec": BENCHMARK_FAKTUR
         }), 400
 
-    simulated_latency = simulate_latency(BENCHMARK_FAKTUR)
-    
-    # Format nomor faktur simulasi: NPWP-YYYYMM-DD-HHMMSS-XXX
+    # Simulasi proses generate nomor faktur (tanpa delay buatan)
     faktur_number = f"{npwp}-{time.strftime('%Y%m-%d-%H%M%S')}-{random.randint(100,999)}"
-    
+
+    end_time = time.time()
+    actual_latency = end_time - start_time
+
+    performance = "✅ Memenuhi benchmark DJP" if actual_latency <= BENCHMARK_FAKTUR else "⚠️ Melebihi benchmark DJP"
+
     return jsonify({
         "status": "success",
         "message": "Faktur berhasil digenerate",
         "faktur_number": faktur_number,
-        "latency_sec": round(simulated_latency, 6),
+        "latency_sec": round(actual_latency, 6),
         "benchmark_djp_sec": BENCHMARK_FAKTUR,
-        "performance": "✅ Memenuhi benchmark DJP" if simulated_latency <= BENCHMARK_FAKTUR else "⚠️ Melebihi benchmark DJP"
+        "performance": performance
     })
 
 @app.route('/')
